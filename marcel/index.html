@@ -69,80 +69,31 @@
     <p class="note">Morgen gibt es einen neuen. Besser wird er nicht.</p>
   </main>
 
+  <script src="sprueche.js"></script>
   <script>
-    const sprueche = [
-      "Heute ist ein guter Tag für niedrige Erwartungen.",
-      "Du kannst alles schaffen. Nur eben nicht heute.",
-      "Hinter jedem Tunnel wartet der nächste Tunnel.",
-      "Auch ein Rückschritt ist ein Schritt. Immerhin.",
-      "Das Glas ist halb leer. Und es hat einen Sprung.",
-      "Jeder Tag ist eine neue Chance, dieselben Fehler zu machen.",
-      "Erfolg ist nur einen Schritt entfernt. Du läufst leider in die andere Richtung.",
-      "Glaub an dich. Irgendwer muss es ja tun.",
-      "Nichts ist unmöglich. Aber fast alles ist unwahrscheinlich.",
-      "Der frühe Vogel ist vor allem eins: müde.",
-      "Morgen ist auch noch ein Tag. Leider.",
-      "Wer nichts erwartet, wird selten enttäuscht. Aber trotzdem gelegentlich.",
-      "Lächle. Es ändert nichts, aber die anderen wundern sich.",
-      "Deine Pläne sind ambitioniert. Die Realität ist es auch.",
-      "Es gibt Licht am Ende des Tunnels. Es ist ein Zug.",
-      "Heute ist der erste Tag vom Rest deiner Probleme.",
-      "Mach heute etwas, worauf du morgen verzichten kannst.",
-      "Du bist auf dem richtigen Weg. Er führt nur nirgendwohin.",
-      "Ziele sind wichtig. Damit man weiß, was man verfehlt.",
-      "Gib niemals auf. Fang am besten gar nicht erst an.",
-      "Kopf hoch. Dann siehst du die Wolken besser.",
-      "Das Leben ist ein Geschenk. Mit abgelaufenem Umtauschbon.",
-      "Alles wird gut. Irgendwann. Bei jemand anderem.",
-      "Deine Motivation ist irgendwo da draußen. Sie will nicht gefunden werden.",
-      "Heute keine Ausreden. Morgen wieder.",
-      "Wer hoch hinaus will, fällt tiefer. Bleib einfach sitzen.",
-      "Jeder Fehler ist eine Lektion. Du lernst nur nichts daraus.",
-      "Die Woche hat sieben Tage. Montag hat davon gefühlt vier.",
-      "Sei du selbst. Alle anderen sind schon enttäuscht.",
-      "Kleine Schritte führen auch ans Ziel. Nur dauert es dann ewig.",
-      "Wenn das Leben dir Zitronen gibt, sind sie vermutlich schon schimmelig.",
-      "Heute wird ein Tag wie jeder andere. Das ist das Problem.",
-      "Deine Komfortzone vermisst dich. Geh ruhig zurück.",
-      "Du hast Potenzial. Es schläft noch.",
-      "Mut ist, trotzdem aufzustehen. Klugheit ist, liegen zu bleiben.",
-      "Alles hat ein Ende. Nur die To-do-Liste nicht.",
-      "Jeder Tag bringt dich deinem Ziel näher. Dem Feierabend jedenfalls.",
-      "Positiv denken hilft. Bei anderen.",
-      "Der Weg ist das Ziel. Gut, dass du dich verlaufen hast.",
-      "Arbeite hart, und du wirst belohnt. Mit mehr Arbeit.",
-      "Es kann nur besser werden. Sagt man. Seit Jahren.",
-      "Ein Lächeln kostet nichts. Ist also auch nichts wert.",
-      "Heute ist nicht dein Tag. Morgen sieht es ähnlich aus.",
-      "Hab Geduld. Die Enttäuschung kommt von ganz allein.",
-      "Wer zuletzt lacht, hat den Witz nicht verstanden.",
-      "Träum ruhig weiter. Wach werden lohnt sich nicht.",
-      "Du bist stärker, als du denkst. Nur leider nicht stark genug.",
-      "Pausen sind wichtig. Besonders die zwischen zwei Pausen.",
-      "Ordnung ist das halbe Leben. Die andere Hälfte bist du.",
-      "Irgendwo scheint immer die Sonne. Nur nicht hier.",
-      "Neues Jahr, neue Chancen. Gleiche Ergebnisse.",
-      "Fortschritt braucht Zeit. Deiner braucht etwas mehr.",
-      "Bleib, wie du bist. Ändern wird sich eh nichts.",
-      "Das Beste kommt zum Schluss. Bis dahin: das hier.",
-      "Mach dir keinen Stress. Den macht dir der Tag schon selbst.",
-      "Du bist nicht allein. Die anderen haben auch keinen Plan.",
-      "Stell dir vor, es ist Freitag. Es ist aber Dienstag.",
-      "Wissen ist Macht. Nichts wissen macht auch nichts.",
-      "Heute ein König. Morgen wieder Kassenpatient.",
-      "Auch ein kaputter Wecker zeigt zweimal am Tag die richtige Zeit. Du bist besser als das. Knapp."
-    ];
-
     // Datum wie auf einem Abreißkalender
     document.getElementById("date").textContent =
       new Date().toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-    // Zufälliger Spruch, aber nicht zweimal hintereinander derselbe
-    let letzter = -1;
-    try { letzter = parseInt(localStorage.getItem("letzterSpruch") ?? "-1", 10); } catch (e) {}
-    let i;
-    do { i = Math.floor(Math.random() * sprueche.length); } while (i === letzter && sprueche.length > 1);
-    try { localStorage.setItem("letzterSpruch", String(i)); } catch (e) {}
+    // Jeder Spruch kommt erst wieder, wenn alle anderen einmal dran waren.
+    // Die gemischte Reihenfolge wird im Browser gemerkt.
+    function mischen(n) {
+      const a = Array.from({ length: n }, (_, i) => i);
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let stapel = null;
+    try { stapel = JSON.parse(localStorage.getItem("spruchStapel")); } catch (e) {}
+    const gueltig = Array.isArray(stapel) && stapel.length > 0 &&
+      stapel.every(i => Number.isInteger(i) && i >= 0 && i < sprueche.length);
+    if (!gueltig) stapel = mischen(sprueche.length);
+
+    const i = stapel.shift();
+    try { localStorage.setItem("spruchStapel", JSON.stringify(stapel)); } catch (e) {}
     document.getElementById("quote").textContent = sprueche[i];
   </script>
 </body>
